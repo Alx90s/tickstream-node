@@ -2,7 +2,7 @@
 
 CME futures, options and dealer-gamma data over REST and WebSocket.
 
-**21 endpoints, 12 option-history request types, 4 streaming channels** — the complete API. Coverage is asserted by
+**21 endpoints, 12 option-history request types, 6 streaming channels** — the complete API. Coverage is asserted by
 `sdk/check-coverage.mjs` against a manifest generated from the gateway's own router, and every
 call in the table below is exercised against production before release.
 
@@ -117,7 +117,7 @@ is worth reporting.
 - **SDK documentation** — https://tick-stream.xyz/docs/sdks
 - **API reference** — https://tick-stream.xyz/docs
 - **Pricing and plans** — https://tick-stream.xyz/pricing
-- **Free GEX levels** — https://tick-stream.xyz/gex
+- **Free GEX levels** — https://tick-stream.xyz/free-gex-levels-realtime
 
 Built by [tickstream](https://tick-stream.xyz) — CME futures, options chains,
 Greeks and dealer gamma over one API.

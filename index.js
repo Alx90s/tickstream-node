@@ -27,12 +27,12 @@ const WS_BASE = "wss://stream.tick-stream.xyz/v1";
 /** The /v1/options/{request} family, ThetaData-backed. A typo throws here rather than
  *  arriving as an opaque upstream error. */
 export const OPTION_REQUESTS = [
-  "eod", "greeks", "greeks_first_order", "greeks_history", "greeks_second_order",
-  "greeks_third_order", "ohlc", "oi", "quote", "trade", "trade_greeks", "trade_quote",
+  "at_time", "chain", "eod", "greeks", "greeks_history", "ohlc", "oi", "quote",
+  "root", "trade", "trade_greeks", "trade_quote",
 ];
 
 /** WebSocket channels the gateway accepts. */
-export const CHANNELS = ["ticks", "book", "l3", "options"];
+export const CHANNELS = ["ticks", "book", "l3", "options", "option_trades", "flash"];
 
 export class TickstreamError extends Error {
   /** `code` is stable and worth branching on; `message` is for humans. A 403 carries
@@ -180,7 +180,11 @@ export class Tickstream {
         return c._get(`/options/${kind}`, params);
       },
     };
-    for (const kind of OPTION_REQUESTS) api[kind] = (params = {}) => api.request(kind, params);
+    // `chain` is both a request type and the live-snapshot shorthand above, which takes an
+    // underlying rather than a params object — so the shorthand wins and the request type
+    // stays reachable as request("chain", …). Clobbering it would silently repoint a
+    // published method at a different endpoint.
+    for (const kind of OPTION_REQUESTS) if (!(kind in api)) api[kind] = (params = {}) => api.request(kind, params);
     return api;
   }
 
@@ -258,7 +262,7 @@ export class Tickstream {
       ws.onopen = () => {
         delay = 1000;
         if (channel !== "ticks" && symbols.length) {
-          ws.send(JSON.stringify({ action: "subscribe", channel, symbols }));
+          ws.send(JSON.stringify({ op: "subscribe", channel, symbols }));
         }
       };
 
